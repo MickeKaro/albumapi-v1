@@ -1,0 +1,89 @@
+name: Azure Container Apps Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'The environment to deploy to'
+        default: 'qa'
+        type: choice
+        options:
+          - prod
+          - qa
+
+env:
+  BRANCH: na
+  REG_ENV: na
+
+jobs:
+    build-and-deploy:
+        runs-on: ubuntu-latest
+        steps:
+        # checkout the repo
+        - name: 'Checkout GitHub Action'
+          uses: actions/checkout@v4
+
+        - name: Set reg env
+          run: |
+            if [[ ${{ github.event.inputs.environment }} == prod ]]; then
+              echo "REG_ENV=test-job-prod" >> $GITHUB_ENV
+              echo "BRANCH=prod" >> $GITHUB_ENV
+              echo "Running Prod Deployment"
+            else
+              echo "REG_ENV=test-job-qa" >> $GITHUB_ENV
+              echo "BRANCH=qa" >> $GITHUB_ENV
+              echo "Running QA Deployment"
+            fi
+
+        - name: 'Login via Azure CLI'
+          uses: azure/login@v1
+          with:
+            creds: ${{ secrets.AZURE_CREDENTIALS }}
+        
+        - name: 'Build and push image'
+          uses: azure/docker-login@v1
+          with:
+            login-server: ${{ secrets.REGISTRY_LOGIN_SERVER }}
+            username: ${{ secrets.REGISTRY_USERNAME }}
+            password: ${{ secrets.REGISTRY_PASSWORD }}
+            context: ./src
+        - run: |
+            docker build . -t ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }}
+            docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }}
+
+        - name: Deploy Bicep file
+          run: |
+            echo "Deploying to environment: ${{ github.event.inputs.environment }}"
+            echo "Deploying to subscription: ${{ vars.AZURE_SUBSCRIPTION_ID }}"
+            az account set --subscription ${{ vars.AZURE_SUBSCRIPTION_ID }}
+            az deployment group create \
+              --resource-group ${{ vars.RESOURCE_GROUP }} \
+              --template-file bicep/aca-cert-test.bicep \
+              --parameters \
+                imageToDeploy=${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }} \
+                branchversion=$BRANCH \
+                customDomain='testapp.mycustomdomain.net' \
+                managedCertName='managed-cert-single-bicep'
+
+#      - name: deploy Container App
+#        uses: azure/container-apps-deploy-action@v1
+#         with:
+#            appSourcePath: ${{ github.workspace }}/src
+#            acrName: crair365aca
+#            acrUsername: ${{ secrets.REGISTRY_USERNAME }}
+#            acrPassword: ${{ secrets.REGISTRY_PASSWORD }}
+#            containerAppEnvironment: managedEnvironment-air365aca
+#            imageToDeploy: ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }}
+#            containerAppName: sampleapp1
+#            resourceGroup: air365-aca
+
+#          uses: azure/CLI@v1
+#          with:
+#            inlineScript: >
+#              az containerapp registry set -n sampleapp1 -g ${{ secrets.RESOURCE_GROUP }} --server ${{ secrets.REGISTRY_LOGIN_SERVER }} --name ${{ secrets.REGISTRY_USERNAME }} --password ${{ secrets.REGISTRY_PASSWORD }}
+#              
+#              az containerapp update -n sampleapp1 -g ${{ secrets.RESOURCE_GROUP }} -i ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }} --cpu 0.5 --memory 1.0Gi
+#
+#        - name: logout
+#          run: >
+#            az logout
