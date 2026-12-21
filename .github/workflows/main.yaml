@@ -18,10 +18,13 @@ env:
 jobs:
     build-and-deploy:
         runs-on: ubuntu-latest
+        permissions: 
+          contents: read
+          packages: write
         steps:
         # checkout the repo
-        - name: 'Checkout GitHub Action'
-          uses: actions/checkout@v7
+        - name: Checkout repository
+          uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
 
         - name: Set reg env
           run: |
@@ -46,7 +49,7 @@ jobs:
             login-server: ${{ secrets.REGISTRY_LOGIN_SERVER }}
             username: ${{ secrets.REGISTRY_USERNAME }}
             password: ${{ secrets.REGISTRY_PASSWORD }}
-#            context: ./src
+            context: ./src
         - run: |
             docker build . -t ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }}
             docker push ${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }}
