@@ -61,9 +61,9 @@ jobs:
               --template-file bicep/aca-cert-test.bicep \
               --parameters \
                 imageToDeploy=${{ secrets.REGISTRY_LOGIN_SERVER }}/sampleapp1:${{ github.sha }} \
-                branchversion=$BRANCH \
-                customDomain='testapp.mycustomdomain.net' \
-                managedCertName='managed-cert-single-bicep'
+                branchversion=$BRANCH
+#                customDomain='testapp.mycustomdomain.net' \
+#                managedCertName='managed-cert-single-bicep'
 
 #      - name: deploy Container App
 #        uses: azure/container-apps-deploy-action@v1
