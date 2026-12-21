@@ -1,6 +1,9 @@
-FROM python:3.14
-WORKDIR /app
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
-COPY ./app /app
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
+FROM python:3.11
+WORKDIR /code
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir -r requirements.txt
+COPY ./src/app /code/app
+EXPOSE 8080
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
+# EXPOSE 80
+# CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
