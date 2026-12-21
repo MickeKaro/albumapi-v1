@@ -16,8 +16,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ADD . /app
 
 # Sync project again (cache-aware)
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen
+# RUN --mount=type=cache,target=/root/.cache/uv \
+#    uv sync --frozen
 
 # Run Uvicorn
 CMD ["uv", "run", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]
