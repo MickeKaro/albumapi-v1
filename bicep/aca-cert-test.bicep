@@ -1,8 +1,8 @@
-param customDomain string = 'testapp.mycustomdomain.net'
-param managedEnvironmentName string = 'managedEnvironment-air365aca'
-param managedCertName string = 'managed-cert-single-bicep'
+// param customDomain string = 'testapp.mycustomdomain.net'
+param managedEnvironmentName string = 'managedEnvironment-karo-aca'
+// param managedCertName string = 'managed-cert-single-bicep'
 param containerAppName string = 'sampleapp1'
-param acrName string = 'crair365aca'
+param acrName string = 'crkaroaca'
 @secure()
 param imageToDeploy string
 param branchversion string
@@ -11,7 +11,7 @@ param branchversion string
 param utcValue string = utcNow()
 
 resource umi 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-07-31-preview' existing = {
-  name: 'umi-aca365'
+  name: 'umi-karo-aca'
 }
 resource existingManagedEnvironment 'Microsoft.App/managedEnvironments@2024-10-02-preview' existing = {
   name: managedEnvironmentName
@@ -31,13 +31,13 @@ resource containerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
       ingress: {
         external: true
         targetPort: 80
-        customDomains: branchversion == 'prod' ? [
-          {
-            name: customDomain
-            bindingType: 'SniEnabled'
-            certificateId: '${existingManagedEnvironment.id}/certificates/${managedCertName}'
-          }
-        ] : []
+//        customDomains: branchversion == 'prod' ? [
+//          {
+//            name: customDomain
+//            bindingType: 'SniEnabled'
+//            certificateId: '${existingManagedEnvironment.id}/certificates/${managedCertName}'
+//          }
+//        ] : []
       }
       registries: [
         {
@@ -69,7 +69,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
       ]
       scale: {
         minReplicas: 1
-        maxReplicas: 3
+        maxReplicas: 2
       }
     }
   }
